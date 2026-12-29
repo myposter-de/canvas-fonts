@@ -51,6 +51,21 @@ Every copied glyph is sanity-checked (ink, advance > 0 and ≤ 1.5 em, ink insid
 visible characters (104 in 21 fonts, e.g. À in some script fonts, Almonade Đ) are filled with a new glyph; the old
 empty glyph stays.
 
+## Letters that were replaced
+Twelve fonts are the exception to "nothing existing is touched": Londrina Solid (Black, Light, Regular, Thin), East Sea
+Dokdo, Italiana, SuiteHome, Lilita One, Sniglet, Miniver, Unkempt and Herr Von Muellerhoff. The old Noto merge had added
+their Latin Extended-A letters and Ș ș Ț ț twice too large, or with marks and spacing far off; in East Sea Dokdo also
+the western letters À to ÿ (Ä Ö Ü ß é …), which its original lacks, and there and in SuiteHome common characters such as
+„ ‚ ½ µ (SuiteHome also – … • « » §). fonts-editing `extend.py --redraw redraw.json` rebuilt them:
+- Accented letters keep the font's own base letter and its spacing; only the mark is placed anew. It comes from the font's
+  own accented letters or its own ¸ ˛ ˘ ˙ ˝ where those are sound, else from the fallback font.
+- Đ keeps the drawing of the font's own Ð; only its spacing was wrong.
+- Letters without such a base (đ Ħ ħ ĸ Ł ł Ŋ ŋ Ŧ ŧ ſ and a few more, 9 to 12 per font, more in East Sea Dokdo and
+  SuiteHome) and Londrina's ×, a box in the original, come from the fallback fonts above. In the script fonts they look
+  plainer than their neighbours.
+
+Letters of the original fonts are unchanged. Designs that use the replaced letters reprint with the new ones.
+
 ## How it was verified
 - fonts-editing `verify.py` (part of `make extend`): every existing code point keeps outline, advance, position
   (lsb vs stored bounds) and instructions; metrics, names, flags, fsType, hinting tables and table list unchanged;
@@ -78,9 +93,10 @@ File sizes: ttf 64.5 → 76.4 MB in total; woff about +18 KB, woff2 about +14 KB
 
 ## Pre-existing defects (not changed by v1.8.0)
 - Accented letters drawn without accent in Almonade, BurningDaylight, NesansRegular/Signature, TheStyledEdit
-  (Ä Ö Ü print as A O U), Delinascript and single letters in ~10 more fonts; floating accents in LondrinaSolid,
-  EastSeaDokdo, LilitaOne, Italiana, SuiteHome. Fixing them would change existing glyphs (reprints) — separate
-  decision.
+  (Ä Ö Ü print as A O U), Delinascript and single letters in ~10 more fonts. Fixing them would change existing glyphs
+  (reprints) — separate decision.
+- Characters of the old Noto merge that are still too large in the 12 fonts: rare symbols (‒ ― ‾; except in
+  EastSeaDokdo and SuiteHome also ′ ″ ‼, in some † ‡ ±) and rare letters from U+0180 on.
 - Sunday-Regular: its hinting program fails in FreeType 2.14 ("execution context too long") for every glyph;
   current renderers are unaffected, a FreeType upgrade would print nothing.
 - 17 existing zero-width glyphs (e.g. ” in Galanthia, ` ´ ¸ in Genome-Thin), wide swash capitals.

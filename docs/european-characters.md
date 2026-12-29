@@ -51,6 +51,14 @@ Every copied glyph is sanity-checked (ink, advance > 0 and ≤ 1.5 em, ink insid
 visible characters (104 in 21 fonts, e.g. À in some script fonts, Almonade Đ) are filled with a new glyph; the old
 empty glyph stays.
 
+## Letters that were replaced
+Twelve fonts are the exception to "nothing existing is touched": Londrina Solid (Black, Light, Regular, Thin), East Sea
+Dokdo, Italiana, SuiteHome, Lilita One, Sniglet, Miniver, Unkempt and Herr Von Muellerhoff. The old Noto merge had added
+their Latin Extended-A letters and Ș ș Ț ț twice too large, or with marks and spacing far off. These letters (and
+Londrina's ×, a box in the original) now come from the fallback fonts above, by fonts-editing
+`extend.py --redraw redraw.json`; letters of the original fonts are unchanged. In the script fonts they look plainer than
+their neighbours. Designs that use them reprint with the new letters.
+
 ## How it was verified
 - fonts-editing `verify.py` (part of `make extend`): every existing code point keeps outline, advance, position
   (lsb vs stored bounds) and instructions; metrics, names, flags, fsType, hinting tables and table list unchanged;
